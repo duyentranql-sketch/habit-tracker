@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8eafa">
+<meta name="description" content="Habit Tracker – theo dõi thói quen mỗi ngày">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Habit Tracker – Theo dõi thói quen</title>
+<style>
+:root{--ink:#402343;--muted:#806c80;--pink:#f8e4f0;--purple:#ead5f6;--green:#eaf5df;--line:#d9c9dc;--accent:#87518e;--paper:#fffaff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fffaff,#f9f4fb);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+header{text-align:center;padding:18px 4px 10px}h1{font-size:clamp(21px,5vw,30px);margin:0;color:#743b73;letter-spacing:.3px}.subtitle{font-family:Georgia,serif;font-style:italic;color:var(--muted);margin-top:3px}
+main{max-width:1200px;margin:auto}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px;margin:10px 0;box-shadow:0 3px 12px #57365a0b}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.toolbar label{font-weight:700}.toolbar select,button,input,textarea{font:inherit}select,input,textarea{border:1px solid var(--line);border-radius:9px;padding:9px;background:#fffaff;color:var(--ink);max-width:100%}
+button{cursor:pointer}.btn{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 12px;color:var(--ink);font-size:13px}.btn.primary{background:#87518e;color:white;border-color:#87518e}
+.monthpick{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.sectionline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 7px}.sectionline h2{font-size:15px;margin:0}
+.scroller{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:12px;background:#fff;padding:7px;scrollbar-width:thin}
+.tracker{min-width:900px;display:grid;grid-template-columns:155px 42px repeat(31,minmax(21px,1fr)) 94px;gap:2px;align-items:stretch}
+.head{background:var(--purple);color:#402343;border-radius:5px;padding:7px 1px;text-align:center;font-size:11px;font-weight:750}
+.habitname{background:var(--pink);border:1px solid #d9b8dc;border-radius:8px;padding:7px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.habitname input{width:100%;font-size:12px;font-weight:700;padding:6px;background:#fffaff}
+.remove{border:0;background:transparent;color:#925c78;font-size:11px;text-align:left;padding:0}
+.day{min-width:0;min-height:31px;display:grid;place-items:center;background:#fff;border:1px solid #ddd1df;border-radius:4px;color:#4a294d;font-size:13px;padding:0}
+.day.done{background:#c8e8c8;border-color:#9bc99c;color:#20572a;font-weight:800}.day.skip{background:#e8e4e9;color:#65576b}.day:disabled{opacity:.2}
+.metric{width:100%;min-width:0;text-align:center;font-size:10px;padding:3px 0;border:1px solid #ddd1df;border-radius:2px;background:#fff}
+.summary{background:var(--green);border:1px solid #c7dfb7;border-radius:8px;color:#36532d;padding:5px;text-align:center;font-size:11px;display:flex;flex-direction:column;justify-content:center}
+.legend{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px;margin:8px 2px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 5px}.num{font-size:23px;font-weight:800}.small{font-size:11px;color:var(--muted)}
+.progressrow{margin:10px 0}.progresshead{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}.bar{height:8px;background:#eee8f0;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:#87518e;border-radius:20px}
+textarea{width:100%;resize:vertical}.foot{text-align:center;color:var(--muted);font-size:11px;padding:16px 0}
+@media(max-width:600px){body{padding-left:8px;padding-right:8px}header{padding-top:12px}.panel{padding:10px}.toolbar{align-items:flex-start}.toolbar .monthpick{width:100%}.toolbar .monthpick select{flex:1}.toolbar .navbuttons{display:flex;width:100%;gap:6px}.toolbar .navbuttons button{flex:1}.sectionline{align-items:flex-start}.sectionline h2{font-size:14px}.btn{padding:8px 10px}.cards{gap:5px}.num{font-size:20px}.tracker{min-width:850px}}
+</style>
+</head>
+<body>
+<header><h1>♡ THEO DÕI THÓI QUEN ♡</h1><div class="subtitle">Habit Tracker · My Monthly Journal</div></header>
+<main>
+ <section class="panel toolbar">
+  <div class="monthpick"><label for="month">Tháng</label><select id="month"></select><select id="year" aria-label="Năm"></select></div>
+  <div class="navbuttons"><button class="btn" id="prev">← Tháng trước</button><button class="btn" id="next">Tháng sau →</button></div>
+ </section>
+ <div class="sectionline"><h2>BẢNG THEO DÕI HÀNG NGÀY</h2><button class="btn primary" id="add">＋ Thêm thói quen</button></div>
+ <section class="scroller"><div class="tracker" id="table"></div></section>
+ <div class="legend"><span>🟩 Hoàn thành</span><span>⬜ Chưa thực hiện</span><span>➖ Không thực hiện</span><span>Chạm ô để đổi trạng thái</span></div>
+ <section class="panel"><h2 style="font-size:14px;margin:0 0 10px">TỔNG KẾT THÁNG</h2><div class="cards"><div class="card"><div class="num" id="total">0</div><div class="small">Lượt hoàn thành</div></div><div class="card"><div class="num" id="rate">0%</div><div class="small">Tỷ lệ hoàn thành</div></div><div class="card"><div class="num" id="best">0</div><div class="small">Ngày tốt nhất</div></div></div><div id="summary" style="margin-top:12px"></div></section>
+ <section class="panel"><h2 style="font-size:14px;margin:0 0 8px">GHI CHÚ THÁNG</h2><textarea id="notes" rows="3" placeholder="Mục tiêu tháng này, điều muốn cải thiện, những điều đáng nhớ..."></textarea></section>
+ <section class="panel"><div class="toolbar"><b style="font-size:13px">DỮ LIỆU CỦA BẠN</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="export">↓ Sao lưu</button><button class="btn" id="import">↑ Khôi phục</button><input id="file" type="file" accept=".json,application/json" hidden></div></div><p class="small">Dữ liệu được lưu trên trình duyệt của thiết bị. Hãy sao lưu trước khi xóa dữ liệu trình duyệt hoặc đổi điện thoại.</p></section>
+ <div class="foot">Một chút tiến bộ mỗi ngày cũng là tiến bộ. ♡</div>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),storageKey='habitTrackerPWA_v1';
+const now=new Date();let month=now.getMonth()+1,year=now.getFullYear();
+let db={habits:[{id:'a',name:'Yoga 30 phút'},{id:'b',name:'Học tiếng Anh'},{id:'c',name:'Đọc sách'},{id:'d',name:'Thiền'},{id:'e',name:'Guitar'},{id:'f',name:'Viết nhật ký'}],months:{}};
+try{const old=JSON.parse(localStorage.getItem(storageKey)||'null');if(old&&Array.isArray(old.habits)&&old.months)db=old}catch(e){}
+const key=()=>year+'-'+String(month).padStart(2,'0'),days=()=>new Date(year,month,0).getDate();
+const rec=()=>db.months[key()]||(db.months[key()]={checks:{},metrics:{},notes:''});
+const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(db));return true}catch(e){alert('Không thể lưu dữ liệu. Hãy xuất bản sao và thử lại.');return false}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('month').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+$('year').innerHTML=Array.from({length:15},(_,i)=>`<option>${year-7+i}</option>`).join('');
+function render(){ $('month').value=month;$('year').value=year;const r=rec(),n=days();let total=0,possible=db.habits.length*n;
+let html='<div class="head">THÓI QUEN</div><div class="head">✓</div>'+Array.from({length:31},(_,i)=>`<div class="head" ${i>=n?'style="opacity:.2"':''}>${i+1}</div>`).join('')+'<div class="head">TỔNG KẾT</div>';
+db.habits.forEach(h=>{const checks=r.checks[h.id]||{},metrics=r.metrics[h.id]||{};let done=0;for(let d=1;d<=n;d++)if(checks[d]==='done')done++;total+=done;let pct=Math.round(done/n*100);
+html+=`<div class="habitname"><input data-name="${esc(h.id)}" maxlength="45" aria-label="Tên thói quen" value="${esc(h.name)}"><button class="remove" data-remove="${esc(h.id)}">Xóa thói quen ×</button></div><div><div class="head">✓</div><div class="head" style="background:#e8f5df;margin-top:2px">Tiến độ</div></div>`;
+for(let d=1;d<=31;d++){let s=checks[d]||'';html+=`<button class="day ${s}" data-day="${d}" data-habit="${esc(h.id)}" ${d>n?'disabled':''} aria-label="Ngày ${d}">${s==='done'?'✓':s==='skip'?'–':'□'}</button>`}
+html+=`<div class="summary"><b>${done}/${n} ngày</b><strong style="font-size:17px">${pct}%</strong><span>hoàn thành</span></div><div class="habitname" style="background:#eff8e6;color:#345332;font-size:11px;font-weight:700">Tiến độ / ghi chú</div><div class="head" style="background:#e8f5df">Ghi</div>`;
+for(let d=1;d<=31;d++)html+=`<input class="metric" data-metric="${esc(h.id)}" data-md="${d}" aria-label="Tiến độ ngày ${d}" ${d>n?'disabled':''} value="${esc(metrics[d]||'')}" placeholder="–">`;
+html+=`<div class="summary"><b>${pct}%</b><span>${done} lần</span></div>`});
+$('table').innerHTML=html;$('notes').value=r.notes||'';$('total').textContent=total;$('rate').textContent=possible?Math.round(total/possible*100)+'%':'0%';
+let daily=Array.from({length:n},(_,i)=>db.habits.filter(h=>(r.checks[h.id]||{})[i+1]==='done').length);$('best').textContent=daily.length?Math.max(...daily):0;
+$('summary').innerHTML=db.habits.map(h=>{let d=Array.from({length:n},(_,i)=>(r.checks[h.id]||{})[i+1]).filter(x=>x==='done').length;return `<div class="progressrow"><div class="progresshead"><span>${esc(h.name)}</span><b>${Math.round(d/n*100)}%</b></div><div class="bar"><span style="width:${d/n*100}%"></span></div></div>`}).join('')||'<p class="small">Chưa có thói quen.</p>';
+}
+$('table').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;let r=rec(),id=b.dataset.habit,d=b.dataset.day;r.checks[id]??={};let s=r.checks[id][d]||'';r.checks[id][d]=s===''?'done':s==='done'?'skip':'';save();render()});
+$('table').addEventListener('change',e=>{let t=e.target;if(t.dataset.name){let h=db.habits.find(x=>x.id===t.dataset.name);if(h){h.name=t.value.trim()||'Thói quen mới';save();render()}}if(t.dataset.metric){rec().metrics[t.dataset.metric]??={};rec().metrics[t.dataset.metric][t.dataset.md]=t.value;save()}});
+$('table').addEventListener('click',e=>{let b=e.target.closest('[data-remove]');if(!b)return;if(confirm('Xóa thói quen này và dữ liệu của nó ở tất cả các tháng?')){let id=b.dataset.remove;db.habits=db.habits.filter(h=>h.id!==id);Object.values(db.months).forEach(m=>{delete m.checks?.[id];delete m.metrics?.[id]});save();render()}});
+$('notes').addEventListener('change',()=>{rec().notes=$('notes').value;save()});
+$('add').onclick=()=>{if(db.habits.length>=12){alert('Bạn có thể theo dõi tối đa 12 thói quen.');return}let name=prompt('Nhập tên thói quen mới:');if(name?.trim()){db.habits.push({id:'h'+Date.now(),name:name.trim()});save();render()}};
+function move(x){let d=new Date(year,month-1+x,1);month=d.getMonth()+1;year=d.getFullYear();render()}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('month').onchange=()=>{month=+$('month').value;render()};$('year').onchange=()=>{year=+$('year').value;render()};
+$('export').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='habit-tracker-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.habits)||!x.months)throw Error();if(confirm('Khôi phục sẽ thay thế dữ liệu hiện tại. Tiếp tục?')){db=x;save();render()}}catch(err){alert('Tệp sao lưu không hợp lệ.')}e.target.value=''};
+render();
+if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+})();
+</script>
+</body></html>

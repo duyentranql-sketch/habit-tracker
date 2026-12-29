@@ -1,0 +1,17 @@
+{
+  "name": "Habit Tracker – Theo dõi thói quen",
+  "short_name": "Habit Tracker",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fffaff",
+  "theme_color": "#f8eafa",
+  "description": "Bảng theo dõi thói quen hàng tháng, lưu dữ liệu trên thiết bị.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
